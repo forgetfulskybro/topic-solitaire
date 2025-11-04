@@ -15,6 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  title: "Topic Solitaire",
   description:
     "A strategic card game where you organize cards by matching them to their topics. Think solitaire meets categorization!",
   manifest: "/manifest.json",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     title: "Topic Solitaire",
     description:
       "A strategic card game where you organize cards by matching them to their topics. Think solitaire meets categorization!",
-    images: ["/og-image.svg"],
+    images: ["/og-image.png"],
   },
   appleWebApp: {
     capable: true,

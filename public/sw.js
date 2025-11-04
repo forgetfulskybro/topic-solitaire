@@ -1,7 +1,6 @@
 const CACHE_NAME = "topic-solitaire-v3";
 const urlsToCache = [
   "/",
-  "/play",
   "/manifest.json",
   "/screenshot-mobile.png",
   "/screenshot-desktop.png",
@@ -42,29 +41,47 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  const acceptHeader = event.request.headers.get("accept") || "";
+  const isNavigation =
+    event.request.mode === "navigate" || acceptHeader.includes("text/html");
+
+  if (isNavigation) {
+    event.respondWith(
+      fetch(event.request)
+        .then((fetchResponse) => fetchResponse)
+        .catch(() => caches.match("/"))
+    );
+    return;
+  }
+
   event.respondWith(
     caches
       .match(event.request)
       .then((response) => {
-        return (
-          response ||
-          fetch(event.request).then((fetchResponse) => {
-            if (
-              !fetchResponse ||
-              fetchResponse.status !== 200 ||
-              fetchResponse.type !== "basic"
-            ) {
-              return fetchResponse;
-            }
+        if (response) return response;
 
-            const responseToCache = fetchResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-
+        return fetch(event.request).then((fetchResponse) => {
+          if (
+            !fetchResponse ||
+            fetchResponse.status !== 200 ||
+            fetchResponse.type !== "basic"
+          ) {
             return fetchResponse;
-          })
-        );
+          }
+
+          const responseToCache = fetchResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            const accept = event.request.headers.get("accept") || "";
+            if (
+              !accept.includes("text/html") &&
+              event.request.method === "GET"
+            ) {
+              cache.put(event.request, responseToCache);
+            }
+          });
+
+          return fetchResponse;
+        });
       })
       .catch(() => {
         if (event.request.destination === "document") {
